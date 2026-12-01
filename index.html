@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Complaint Registration</title>
+    <!-- <link href="style.css" rel="stylesheet"> -->
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 24px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+        h1 { color: #1e293b; margin: 0 0 4px; text-align: center; }
+        .subtitle { color: #64748b; margin: 0 0 20px; text-align: center; font-size: 0.95rem; }
+
+        .maincontent {
+            background: #ffffff;
+            padding: 28px 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 760px;
+            margin-bottom: 24px;
+        }
+
+        /* 2-column grid for student details on PC */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px 18px;
+            margin-bottom: 18px;
+        }
+        .full-width { grid-column: 1 / -1; }
+
+        .form-group { margin-bottom: 16px; }
+        .info-grid .form-group { margin-bottom: 0; }
+
+        label.field-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+        input[type="text"], input[type="email"], input[type="tel"], textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        textarea { resize: vertical; min-height: 90px; }
+
+        /* Creative Visual Category Cards */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .category-card { position: relative; cursor: pointer; }
+        .category-card input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+        .card-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 14px 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            transition: all 0.2s ease;
+            height: 100%;
+        }
+        .card-icon { font-size: 1.5rem; margin-bottom: 6px; }
+        .card-title { font-size: 0.85rem; font-weight: 600; color: #334155; line-height: 1.25; }
+        .category-card:hover .card-content {
+            border-color: #93c5fd;
+            background-color: #eff6ff;
+            transform: translateY(-2px);
+        }
+        .category-card input[type="radio"]:checked + .card-content {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+        }
+        .category-card input[type="radio"]:checked + .card-content .card-title { color: #1d4ed8; }
+
+        /* Urgency Pill Selector */
+        .urgency-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+        .urgency-pill { position: relative; cursor: pointer; }
+        .urgency-pill input[type="radio"] { position: absolute; opacity: 0; }
+        .pill-box {
+            display: block;
+            text-align: center;
+            padding: 9px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #475569;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+        .urgency-pill input[value="Low"]:checked + .pill-box { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
+        .urgency-pill input[value="Medium"]:checked + .pill-box { border-color: #d97706; background: #fffbeb; color: #b45309; }
+        .urgency-pill input[value="High"]:checked + .pill-box { border-color: #dc2626; background: #fef2f2; color: #b91c1c; }
+
+        #mainsend {
+            width: 100%;
+            padding: 13px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background-color 0.2s;
+        }
+        #mainsend:hover { background-color: #1d4ed8; }
+
+        /* Track Your Complaint Section */
+        .track-header {
+            margin: 0 0 6px;
+            color: #1e293b;
+            font-size: 1.35rem;
+        }
+        .track-sub {
+            margin: 0 0 16px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .track-bar {
+            display: flex;
+            gap: 10px;
+        }
+        .track-bar input {
+            flex: 1;
+        }
+        .track-btn {
+            padding: 10px 22px;
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s;
+        }
+        .track-btn:hover { background-color: #334155; }
+        .track-btn:disabled { background-color: #94a3b8; cursor: not-allowed; }
+
+        .track-result {
+            display: none;
+            margin-top: 18px;
+            padding: 16px 18px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+        }
+        .track-result.error {
+            border-color: #fecaca;
+            background-color: #fef2f2;
+            color: #b91c1c;
+            font-weight: 500;
+        }
+        .result-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .result-row:last-child { margin-bottom: 0; }
+        .result-label {
+            min-width: 85px;
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background-color: #e2e8f0;
+            color: #334155;
+        }
+        .status-pending { background-color: #fef3c7; color: #b45309; }
+        .status-progress { background-color: #dbeafe; color: #1d4ed8; }
+        .status-resolved { background-color: #dcfce7; color: #15803d; }
+
+        /* Stack to 1 column on mobile */
+        @media (max-width: 600px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .category-grid { grid-template-columns: repeat(2, 1fr); }
+            .track-bar { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Sanjivani College of Engineering</h1>
+    <h1>Student Complaint Registration</h1>
+    <p class="subtitle">Select a category and describe your concern. All submissions are reviewed by administration.</p>
+
+    <!-- SECTION 1: COMPLAINT REGISTRATION FORM -->
+    <div class="maincontent">
+        <form id="AA" target=""
+              action="https://script.google.com/macros/s/AKfycbxuPXlRqJCx5yE1bRCBrUiuQYRwYQsoxBXZf1VMQnOaPww4kgV_oM-i27JfY4ViGiI/exec"
+              method="post">
+
+            <!-- Hidden Timestamp (uses your existing "Year" column) -->
+            <input id="n5" name="Year" type="hidden">
+
+            <div class="info-grid">
+                <div class="form-group">
+                    <label class="field-label" for="n1">Full Name</label>
+                    <input id="n1" name="Name" type="text" placeholder="Full Name" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-label" for="n2">Department</label>
+                    <input id="n2" name="RollNo" type="text" placeholder="Department" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-label" for="n3">PRN No</label>
+                    <input id="n3" name="PNR" type="text" placeholder="PRN No" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-label" for="n4">Mobile Number</label>
+                    <input id="n4" name="Branch" type="tel" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="field-label" for="n6">E-mail</label>
+                    <input id="n6" name="Kdfd" type="email" placeholder="student@college.edu" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label">Complaint Category</label>
+                <div class="category-grid">
+                    <label class="category-card">
+                        <input type="radio" name="IOf" value="Academic" required>
+                        <span class="card-content">
+                            <span class="card-icon">📚</span>
+                            <span class="card-title">Academic / Faculty</span>
+                        </span>
+                    </label>
+
+                    <label class="category-card">
+                        <input type="radio" name="IOf" value="Infrastructure">
+                        <span class="card-content">
+                            <span class="card-icon">🏫</span>
+                            <span class="card-title">Infrastructure</span>
+                        </span>
+                    </label>
+
+                    <label class="category-card">
+                        <input type="radio" name="IOf" value="Hostel & Mess">
+                        <span class="card-content">
+                            <span class="card-icon">🛏️</span>
+                            <span class="card-title">Hostel &amp; Mess</span>
+                        </span>
+                    </label>
+
+                    <label class="category-card">
+                        <input type="radio" name="IOf" value="Administration">
+                        <span class="card-content">
+                            <span class="card-icon">🏛️</span>
+                            <span class="card-title">Administration</span>
+                        </span>
+                    </label>
+
+                    <label class="category-card">
+                        <input type="radio" name="IOf" value="Ragging / Harassment">
+                        <span class="card-content">
+                            <span class="card-icon">🛡️</span>
+                            <span class="card-title">Ragging / Safety</span>
+                        </span>
+                    </label>
+
+                    <label class="category-card">
+                        <input type="radio" name="IOf" value="Library / Lab">
+                        <span class="card-content">
+                            <span class="card-icon">🔬</span>
+                            <span class="card-title">Library / Lab</span>
+                        </span>
+                    </label>
+
+                    <label class="category-card">
+                        <input type="radio" name="IOf" value="Other">
+                        <span class="card-content">
+                            <span class="card-icon">📝</span>
+                            <span class="card-title">Other</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label">Urgency Level</label>
+                <div class="urgency-group">
+                    <label class="urgency-pill">
+                        <input id="n7" name="Kfj" type="radio" value="Low" required>
+                        <span class="pill-box">Low</span>
+                    </label>
+                    <label class="urgency-pill">
+                        <input id="n8" name="Kfj" type="radio" value="Medium">
+                        <span class="pill-box">Medium</span>
+                    </label>
+                    <label class="urgency-pill">
+                        <input id="n10" name="Kfj" type="radio" value="High">
+                        <span class="pill-box">High</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="n11">Complaint Subject</label>
+                <input id="n11" name="Subject" type="text" placeholder="Short summary of the issue" required>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="n12">Complaint Details</label>
+                <textarea id="n12" name="Description" placeholder="Describe the issue clearly with dates, location, or relevant details..." required></textarea>
+            </div>
+
+            <button id="mainsend" type="submit">SUBMIT COMPLAINT</button>
+        </form>
+    </div>
+
+    <!-- SECTION 2: TRACK YOUR COMPLAINT -->
+    <!-- <div class="maincontent" id="trackSection">
+        <h2 class="track-header">Track Your Complaint</h2>
+        <p class="track-sub">Enter your Complaint ID to check the current status and administration remarks.</p>
+
+        <div class="track-bar">
+            <input id="trackIdInput" type="text" placeholder="Enter Complaint ID (e.g., CMP-123456)">
+            <button id="trackBtn" class="track-btn" type="button">Check Status</button>
+        </div>
+
+        <div id="trackResult" class="track-result"></div>
+    </div> -->
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuPXlRqJCx5yE1bRCBrUiuQYRwYQsoxBXZf1VMQnOaPww4kgV_oM-i27JfY4ViGiI/exec";
+
+        // 1. Timestamp Logic
+        function updateTimestamp() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const time24hr = now.toLocaleTimeString('en-US');
+            document.getElementById("n5").value = `${day}/${month}/${year} ${time24hr}`;
+        }
+        updateTimestamp();
+        document.getElementById("AA").addEventListener("submit", updateTimestamp);
+
+        // 2. Track Complaint Logic
+        async function trackComplaint() {
+            const idInput = document.getElementById("trackIdInput").value.trim();
+            const resultBox = document.getElementById("trackResult");
+            const btn = document.getElementById("trackBtn");
+
+            if (!idInput) {
+                resultBox.className = "track-result error";
+                resultBox.style.display = "block";
+                resultBox.textContent = "Please enter a valid Complaint ID.";
+                return;
+            }
+
+       fetch("https://cold-wind-d706.rahulcollege90.workers.dev/")
+       .then(res => res.json())
+       .then(data => {
+       console.log(data);
+       let fdta= data})
+       
+       console.log(fdta)
+       console.log(fdta.length)
+        for (let i = 0; i < fdta.length; i++) {
+  console.log(i); // 0, 1, 2
+}
+            
+            let dta = document.getElementById("trackIdInput").value;
+            console.log(dta);
+            btn.disabled = true;
+            btn.textContent = "Checking...";
+            resultBox.style.display = "none";
+
+            try {
+                const response = await fetch(`${SCRIPT_URL}?id=${encodeURIComponent(idInput)}`);
+                const data = await response.json();
+
+                resultBox.style.display = "block";
+
+                if (data.found) {
+                    const statusText = data.status || "Pending";
+                    const remarkText = data.remark || "No remarks added yet.";
+                    const statusLower = statusText.toLowerCase();
+
+                    let badgeClass = "status-badge";
+                    if (statusLower.includes("resolved") || statusLower.includes("closed")) {
+                        badgeClass += " status-resolved";
+                    } else if (statusLower.includes("progress")) {
+                        badgeClass += " status-progress";
+                    } else {
+                        badgeClass += " status-pending";
+                    }
+
+                    resultBox.className = "track-result";
+                    resultBox.innerHTML = `
+                        <div class="result-row">
+                            <span class="result-label">Status:</span>
+                            <span class="${badgeClass}">${statusText}</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Remark:</span>
+                            <span>${remarkText}</span>
+                        </div>
+                    `;
+                } else {
+                    resultBox.className = "track-result error";
+                    resultBox.textContent = "No complaint found with that ID. Please double-check and try again.";
+                }
+            } catch (err) {
+                resultBox.className = "track-result error";
+                resultBox.style.display = "block";
+                resultBox.textContent = "Unable to fetch status right now. Please try again later.";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Check Status";
+            }
+        }
+
+        document.getElementById("trackBtn").addEventListener("click", trackComplaint);
+        document.getElementById("trackIdInput").addEventListener("keypress", function (e) {
+            if (e.key === "Enter") trackComplaint();
+        });
+    </script>
+</body>
+</html>
